@@ -157,15 +157,14 @@
                   time and loses information by compressing spatio-temporal features into natural language.
                 </p>
                 <p>
-                  We add three kinds of memory to ACT: a frame memory read through cross-attention, following
-                  Gated Memory Policy<${Cite} k="gmp" />; a recurrent latent memory trained with Supervised Memory
-                  Training<${Cite} k="smt" />; and a memory head that predicts where the robot's next contact
-                  will be and gives that point to ACT as a goal. We evaluate them on three tasks from
+                  We add two kinds of memory to ACT: a frame memory read through cross-attention, following
+                  Gated Memory Policy<${Cite} k="gmp" />, and a memory head that predicts where the robot's next
+                  contact will be and gives that point to ACT as a goal. We evaluate them on three tasks from
                   RMBench<${Cite} k="rmbench" />, a benchmark of memory-dependent bimanual manipulation. Averaged
                   over three training seeds, a memory that stores only past joint positions and time raises ACT
                   from 0% to 72% on Rearrange Blocks and from 11% to 100% on Put Back Block, ahead of the same
                   memory with images (51% and 68%). Gating the memory lowers the success rate. On Observe and
-                  Pick Up, where ACT without memory scores 1-3%, the memory head reaches 10-16% in one seed.
+                  Pick Up, where ACT without memory averages 2-3%, the memory head reaches 10-16% in one seed.
                 </p>
               </div>
             </div>
@@ -186,7 +185,7 @@
                 <p>
                   ACT<${Cite} k="act" /> predicts a chunk of future actions from the current camera images and
                   joint positions. We keep the policy and its training recipe unchanged and add a memory of the
-                  episode in three ways, each trained and evaluated separately.
+                  episode in two ways, each trained and evaluated separately.
                 </p>
                 <h3 className="title is-5">Frame memory</h3>
                 <p>
@@ -212,25 +211,9 @@
                   features are removed from every token, so the memory holds only past joint positions and
                   time steps.
                 </p>
-                <h3 className="title is-5">Latent memory (ACT-SMT)</h3>
-                <p>
-                  The second variant summarizes the episode in a fixed-size latent memory
-                  <i> z<sub>t</sub></i>. Following Supervised Memory Training<${Cite} k="smt" />, a bidirectional
-                  Transformer encoder that sees the full history produces the memory, a causal decoder predicts
-                  future observations from it, and a small recurrent updater <i>f</i> is trained with one-step
-                  supervision to map the current memory and the next observation <i>x</i><sub><i>t</i>+1</sub> to
-                  the next memory:
-                </p>
-                <p className="eq">
-                  <i>z</i><sub><i>t</i>+1</sub> = <i>f</i>${'\u2009'}(<i>z<sub>t</sub></i>, <i>x</i><sub><i>t</i>+1</sub>).
-                </p>
-                <p>
-                  The encoder and decoder are used only during pretraining. The updater is then frozen and run
-                  online, and its memory is given to ACT as additional input tokens.
-                </p>
                 <h3 className="title is-5">Memory head</h3>
                 <p>
-                  The third variant separates remembering from acting. A small memory head (about 1M parameters)
+                  The second variant separates remembering from acting. A small memory head (about 1M parameters)
                   reads frozen DINOv2 features of the head camera, keeps a memory of the episode, and predicts
                   where the robot's next contact will be: a gripper closing or opening, as a cell of the camera
                   image. ACT receives this point, lifted to 3D, and the head's confidence as one extra input
@@ -291,8 +274,9 @@
                   We use three RMBench tasks. In Rearrange Blocks the policy must remember which steps it has
                   already completed, in Put Back Block the mat a block started on, and in Observe and Pick Up
                   an object that was shown and then hidden. All of our policies are trained from scratch with
-                  the RMBench ACT recipe<${Cite} k="rmbench" /> (6,000 epochs, batch size 8, 50 demonstrations
-                  per task with 10 held out) and evaluated over 100 rollouts with temporal aggregation.
+                  the RMBench ACT recipe<${Cite} k="rmbench" /> (6,000 epochs, batch size 8) on 40 demonstrations
+                  per task, with 10 more held out (RMBench trains on all 50), and evaluated over 100 rollouts
+                  with temporal aggregation.
                 </p>
               </div>
               <div className="table-container">
@@ -300,7 +284,7 @@
                   <caption>
                     Table 1. Success rate (%) over 100 rollouts. For our policies the large number is the mean
                     over training seeds and the small numbers are seeds 0 / 1 / 2. The best result in each
-                    column is in bold (single-seed results excluded). ACT-SMT was evaluated on Observe and Pick Up only.
+                    column is in bold (single-seed results excluded).
                   </caption>
                   <thead>
                     <tr>
@@ -330,7 +314,7 @@
               <div className="content has-text-justified">
                 <p>
                   ${D.policies.rmbenchAct} is the ACT implementation released with RMBench, trained by us. ${D.policies.ourAct} is
-                  our own code with the memory removed, and is the baseline for the frame and latent memories.
+                  our own code with the memory removed, and is the baseline for the frame memories.
                   The other rows are the numbers reported in<${Cite} k="rmbench" /> and<${Cite} k="imprint" />.
                 </p>
                 <p>
@@ -348,8 +332,8 @@
                   (48% and 58% for two more seeds).
                 </p>
                 <p>
-                  Observe and Pick Up remains hard for every method; the best reported result is
-                  9%<${Cite} k="rmbench" /><${Cite} k="imprint" />. The memory head reaches 10-16% in one seed.
+                  Observe and Pick Up is the hardest of the three tasks; the best result reported
+                  in<${Cite} k="rmbench" /> and<${Cite} k="imprint" /> is 9%. The memory head reaches 10-16% in one seed.
                   Given the true grasp point instead of a prediction, ACT reaches 18%, so grasping the varied
                   objects limits this task as much as memory does.
                 </p>

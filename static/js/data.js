@@ -30,13 +30,6 @@ window.LEO = {
       url: 'https://arxiv.org/abs/2604.18933',
     },
     {
-      key: 'smt',
-      authors: 'A. Kumar, P. Isola',
-      title: 'Pretraining Recurrent Networks without Recurrence',
-      venue: 'arXiv:2606.06479, 2026',
-      url: 'https://arxiv.org/abs/2606.06479',
-    },
-    {
       key: 'imprint',
       authors: 'Y. Wu, R. Shah, S. Huang, S. A. Sontakke, H. Bharadhwaj, A. Bajcsy, M. Simchowitz, G. Shi',
       title: 'Memory Without Curation: Learning Multi-Stream Latent Memory for Robot Policies',
@@ -53,7 +46,6 @@ window.LEO = {
     gated: 'ACT + gated frame memory',
     firstFrame: 'ACT + first-frame memory',
     armHistory: 'ACT + arm-history memory',
-    smt: 'ACT-SMT',
     headB: 'ACT + memory head',
     headA: 'ACT + memory head, predicted goals only',
     headOracle: 'ACT + memory head, given the true goal',
@@ -103,7 +95,6 @@ window.LEO = {
         { policy: 'gated', rearrange: [9, 19, 1], observe: [3, 1, 3], putback: [20, 0, 31] },
         { policy: 'firstFrame', rearrange: [9, 19, 15], observe: [1, 0, 2], putback: [0, 17, 0] },
         { policy: 'armHistory', rearrange: [100, 65, 50], observe: [2], putback: [100, 100, 100] },
-        { policy: 'smt', rearrange: null, observe: [6], putback: null },
         { policy: 'headB', rearrange: [6], observe: [16], putback: [68] },
         { policy: 'headA', rearrange: [11], observe: [10], putback: [0] },
       ],
@@ -213,24 +204,6 @@ window.LEO = {
       },
     ],
     observe: [
-      {
-        label: 'Seed 100015',
-        file: '08_observe_and_pickup_seed100015',
-        panels: [
-          ['ourAct', false],
-          ['memory', false],
-          ['smt', true],
-        ],
-      },
-      {
-        label: 'Seed 100033',
-        file: '09_observe_and_pickup_seed100033',
-        panels: [
-          ['ourAct', false],
-          ['memory', false],
-          ['smt', false],
-        ],
-      },
       {
         label: 'Ego view, seed 100000',
         file: '13_observe_and_pickup_ego_seed100000',
