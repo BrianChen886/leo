@@ -146,6 +146,13 @@ table.results td.num.na {
   color: var(--muted);
 }
 
+/* Best result in a column. Only the regular weight of Noto Sans is loaded, so the
+   browser's synthesized bold is light; darken and thicken it. */
+table.results td.num b {
+  color: #000;
+  -webkit-text-stroke: 0.5px #000;
+}
+
 /* ---------- equations ---------- */
 
 .content p.eq {
