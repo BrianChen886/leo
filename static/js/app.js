@@ -92,13 +92,13 @@
             <h1 className="title is-1 publication-title">${D.title}</h1>
             <div className="is-size-5 publication-authors">
               ${D.authors.map(
-                (a, i) => html`<span key=${a} className="author-block">${a}<sup>*</sup>${i < D.authors.length - 1 ? ',' : ''}${' '}</span>`
+                (a, i) => html`<span key=${a} className="author-block">${a}${i < D.authors.length - 1 ? ',' : ''}${' '}</span>`
               )}
             </div>
             <div className="is-size-5 publication-authors">
               <span className="author-block">${D.affiliation}</span>
             </div>
-            <div className="is-size-6 publication-authors author-note"><sup>*</sup>${D.authorNote}</div>
+            <div className="is-size-6 publication-authors author-note">${D.authorNote}</div>
             <div className="publication-links">
               <span className="link-block">
                 <a href="#results" className="button is-normal is-rounded is-dark">
@@ -130,7 +130,7 @@
             <${Clip} clip=${D.heroClip} autoplay=${true} />
             <h2 className="subtitle has-text-centered teaser-caption">
               Rearrange Blocks from the same initial scene. ACT without memory fails, and ACT with a memory of
-              the episode completes the task.
+              the episode completes the task. Played at 2× speed.
             </h2>
           </div>
         </div>
@@ -214,20 +214,37 @@
                 <h3 className="title is-5">Memory head</h3>
                 <p>
                   The second variant separates remembering from acting. A small memory head (about 1M parameters)
-                  reads frozen DINOv2 features of the head camera, keeps a memory of the episode, and predicts
+                  reads frozen DINOv2<${Cite} k="dinov2" /> features of the head camera, keeps a memory of the episode, and predicts
                   where the robot's next contact will be: a gripper closing or opening, as a cell of the camera
                   image. ACT receives this point, lifted to 3D, and the head's confidence as one extra input
                   token. In ${D.policies.headB}, ACT is trained first on the true next-contact image point and then on
                   the head's predictions; in ${D.policies.headA} it sees only the predictions.
                 </p>
+                <p>
+                  At step <i>t</i> the head keeps, as its memory <i>M<sub>t</sub></i>, the <i>K</i> = 8 image
+                  patches with the highest learned importance seen so far, together with the places of past
+                  contacts. From the current DINOv2 features φ(<i>o<sub>t</sub></i>) and the memory, it predicts a
+                  distribution over the 15 × 20 cells of the head-camera image and a "finished" class:
+                </p>
+                <p className="eq">
+                  <i>p<sub>t</sub></i> = Head(φ(<i>o<sub>t</sub></i>), <i>M<sub>t</sub></i>),
+                  ${'\u2003'}<i>ĉ<sub>t</sub></i> = argmax<sub><i>c</i></sub> <i>p<sub>t</sub></i>(<i>c</i>).
+                </p>
+                <p>
+                  ACT receives the chosen cell's image coordinates, the same point lifted to 3D, and the
+                  confidence <i>p<sub>t</sub></i>(<i>ĉ<sub>t</sub></i>) as one extra input token.
+                </p>
                 <figure className="memviz">
-                  <video controls loop muted playsInline preload="none" poster="./videos/memory_head_viz_observe.jpg" src="./videos/memory_head_viz_observe.mp4"></video>
+                  <video controls loop muted playsInline autoPlay preload="metadata"
+                    poster="./videos/memory_head_observe.jpg" src="./videos/memory_head_observe.mp4"></video>
                   <figcaption>
-                    The memory head on a held-out Observe and Pick Up demonstration. Left: head camera. Right:
-                    the head's predicted next contact (heat map, white circle) and where the robot later grasps
-                    (green cross). It finds the object that matches the one on the shelf and keeps pointing at
-                    it after the wall hides the shelf. On held-out demonstrations it picks the right object in
-                    87% of decisions.
+                    The memory head on a held-out Observe and Pick Up demonstration, seen from the head camera
+                    (half speed). Yellow boxes are the image patches the head keeps in memory, numbered by
+                    importance (1 = most important); a dashed box is a remembered patch the camera can no longer
+                    see. The red box is the cell where the head expects the next contact, with its confidence.
+                    After the wall hides the shelf, the most important memory is still the car shown on it, and
+                    the prediction stays on the matching car on the table until the grasp, when the head reports
+                    FINISHED. On held-out demonstrations it picks the right object in 90% of decisions.
                   </figcaption>
                 </figure>
               </div>
@@ -261,7 +278,7 @@
     const all = D.results.reduce((acc, g) => acc.concat(g.rows), []);
     const best = {};
     cols.forEach((c) => {
-      best[c] = Math.max.apply(null, all.map((r) => (r[c] == null || (Array.isArray(r[c]) && r[c].length < 3) ? -1 : Math.round(mean(r[c])))));
+      best[c] = Math.max.apply(null, all.map((r) => (r[c] == null ? -1 : Math.round(mean(r[c])))));
     });
     return html`
       <section className="section" id="results">
@@ -284,7 +301,7 @@
                   <caption>
                     Table 1. Success rate (%) over 100 rollouts. For our policies the large number is the mean
                     over training seeds and the small numbers are seeds 0 / 1 / 2. The best result in each
-                    column is in bold (single-seed results excluded).
+                    column is in bold.
                   </caption>
                   <thead>
                     <tr>
@@ -301,8 +318,8 @@
                         ${g.rows.map(
                           (r) => html`
                             <tr key=${r.policy || r.label}>
-                              <th scope="row">${r.label || D.policies[r.policy]}</th>
-                              ${cols.map((c) => html`<${Cell} key=${c} value=${r[c]} best=${r[c] != null && !(Array.isArray(r[c]) && r[c].length < 3) && Math.round(mean(r[c])) === best[c]} />`)}
+                              <th scope="row">${r.label || D.policies[r.policy]}${r.cite ? html`<${Cite} k=${r.cite} />` : ''}</th>
+                              ${cols.map((c) => html`<${Cell} key=${c} value=${r[c]} best=${r[c] != null && Math.round(mean(r[c])) === best[c]} />`)}
                             </tr>
                           `
                         )}
@@ -313,7 +330,8 @@
               </div>
               <div className="content has-text-justified">
                 <p>
-                  ${D.policies.rmbenchAct} is the ACT implementation released with RMBench, trained by us. ${D.policies.ourAct} is
+                  ${D.policies.rmbenchAct} is the ACT implementation released with RMBench<${Cite} k="rmbench" /> through
+                  XPolicyLab<${Cite} k="xpolicylab" />, trained by us. ${D.policies.ourAct} is
                   our own code with the memory removed, and is the baseline for the frame memories.
                   The other rows are the numbers reported in<${Cite} k="rmbench" /> and<${Cite} k="imprint" />.
                 </p>
@@ -334,8 +352,52 @@
                 <p>
                   Observe and Pick Up is the hardest of the three tasks; the best result reported
                   in<${Cite} k="rmbench" /> and<${Cite} k="imprint" /> is 9%. The memory head reaches 10-16% in one seed.
-                  Given the true grasp point instead of a prediction, ACT reaches 18%, so grasping the varied
-                  objects limits this task as much as memory does.
+                  Given the true grasp point instead of a prediction, ACT reaches 18%, so reaching and
+                  grasping the varied objects limit this task more than memory does. Figure 1 shows where the
+                  rollouts end. The memory head's goal is on the shown object in 69% of rollouts, but in 54 of
+                  100 the robot never reaches any object. We also tried two ways to make ACT follow the head's goal more closely: fine-tuning on
+                  the steps just before each contact, and retraining with the goal given relative to each
+                  gripper, mild image augmentation and more weight on reaching motions. Neither beat the
+                  memory-head policy above (7% and 12% on Observe and Pick Up, against 16%).
+                </p>
+              </div>
+              <figure className="paper-figure">
+                <img src="./static/images/fig_observe_outcomes.png"
+                  alt="Stacked bars of the outcomes of 100 Observe and Pick Up rollouts for the two memory-head policies." />
+                <figcaption>
+                  Figure 1. Outcomes of 100 Observe and Pick Up rollouts per policy (training seed 0).
+                </figcaption>
+              </figure>
+              <div className="table-container">
+                <table className="table is-fullwidth results">
+                  <caption>
+                    Table 2. The memory head scored on its own (held-out demonstrations, no robot) and inside the
+                    closed loop (ACT + memory head, 100 rollouts, training seed 0).
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Task</th>
+                      <th scope="col" className="num">Head alone, held out</th>
+                      <th scope="col" className="num">Head alone, out of fold</th>
+                      <th scope="col" className="num">ACT + memory head</th>
+                      <th scope="col">Most common failure (of 100)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Rearrange Blocks</th><td className="num">100</td><td className="num">96.5</td><td className="num">6</td><td>button press never registers (87)</td></tr>
+                    <tr><th scope="row">Put Back Block</th><td className="num">100</td><td className="num">100</td><td className="num">68</td><td>block returned to the wrong mat (32)</td></tr>
+                    <tr><th scope="row">Observe and Pick Up</th><td className="num">90</td><td className="num">75</td><td className="num">16</td><td>never reaches an object (54)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div className="content has-text-justified">
+                <p>
+                  The head columns are decision hits in %: the share of moments just before a grasp or release at
+                  which the head's chosen image cell is within one cell of where the contact happens. Held out
+                  means the 10 demonstrations not used for training; out of fold means each training demonstration
+                  scored by a copy of the head that did not train on it. On its own the head names the right place
+                  at nearly every decision; in closed loop most failures happen after that, when ACT does not reach
+                  the object or the button press does not register.
                 </p>
                 <p>
                   We also ran one seed on Blocks Ranking Try, a long-horizon task with up to 3,500 steps. ACT
@@ -395,6 +457,36 @@
     `;
   }
 
+  function Conclusion() {
+    return html`
+      <section className="section" id="conclusion">
+        <div className="container is-max-desktop">
+          <div className="columns is-centered">
+            <div className="column is-four-fifths">
+              <h2 className="title is-3 has-text-centered">Conclusion and Limitations</h2>
+              <div className="content has-text-justified">
+                <p>
+                  Giving ACT a memory of the episode lets it solve tasks it cannot solve from the
+                  current observation alone. On the two block tasks, a memory of past joint positions
+                  and time steps is enough: it raises ACT from 0% to 72% on Rearrange Blocks and from
+                  11% to 100% on Put Back Block, and adding images or a learned gate does not help. On
+                  Observe and Pick Up the memory head remembers the shown object, but ACT often fails
+                  to reach or grasp the object it is pointed to, so success stays at 10-16%.
+                </p>
+                <p>
+                  Results vary widely across training seeds, and the memory-head policies were trained
+                  with one seed. All policies are trained on 40 demonstrations per task and tested only
+                  in simulation. The memory head predicts the next contact point, so it helps when the
+                  missing information is a place, and it relies on ACT to carry out the motion.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   function References() {
     const bib = `@misc{leo2026,
   author = {Firozi, Ammaar and Browning, Jake D. and Chen, Bo-Hung and Chou, Yu-Lun and Jacobs, Aaron and Bui, Linh-Co},
@@ -419,7 +511,7 @@
           </ol>
           <h2 className="title is-3">Acknowledgements</h2>
           <p>
-            RMBench<${Cite} k="rmbench" /> provides the simulator, tasks, expert demonstrations and evaluation code.
+            RMBench<${Cite} k="rmbench" />, built on RoboTwin 2.0<${Cite} k="robotwin2" />, provides the simulator, tasks, expert demonstrations and evaluation code.
             This project was done for 16-831 Introduction to Robot Learning at Carnegie Mellon University, Fall 2026.
           </p>
         </div>
@@ -432,7 +524,11 @@
       <footer className="footer">
         <div className="container">
           <div className="content has-text-centered">
-            <p>Page template borrowed from <a href="https://nerfies.github.io/">Nerfies</a>.</p>
+            <p>
+              CMU 16-831 Introduction to Robot Learning, Fall 2026. Last updated 1 December 2026.
+              <br />
+              Page template borrowed from <a href="https://nerfies.github.io/">Nerfies</a>.
+            </p>
           </div>
         </div>
       </footer>
@@ -448,6 +544,7 @@
         <${Method} />
         <${Results} />
         <${Videos} />
+        <${Conclusion} />
         <${References} />
         <${Footer} />
       <//>

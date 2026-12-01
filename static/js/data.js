@@ -3,8 +3,7 @@ window.LEO = {
   title: 'LEO: Latent Episodic Overview for Action Chunking Transformers',
   authors: ['Ammaar Firozi', 'Jake D. Browning', 'Bo-Hung Chen', 'Yu-Lun Chou', 'Aaron Jacobs', 'Linh-Co Bui'],
   affiliation: 'Robotics Institute, Carnegie Mellon University',
-  // Every author is marked with * and this note.
-  authorNote: 'Equal contribution',
+  authorNote: 'All authors contributed equally.',
 
   // Numbered in the order given here. Cite with the key.
   references: [
@@ -35,6 +34,62 @@ window.LEO = {
       title: 'Memory Without Curation: Learning Multi-Stream Latent Memory for Robot Policies',
       venue: 'arXiv:2610.14406, 2026',
       url: 'https://arxiv.org/abs/2610.14406',
+    },
+    {
+      key: 'dinov2',
+      authors: 'M. Oquab et al.',
+      title: 'DINOv2: Learning Robust Visual Features without Supervision',
+      venue: 'TMLR 2024',
+      url: 'https://arxiv.org/abs/2304.07193',
+    },
+    {
+      key: 'robotwin2',
+      authors: 'T. Chen et al.',
+      title: 'RoboTwin 2.0: A Scalable Data Generator and Benchmark with Strong Domain Randomization for Robust Bimanual Robotic Manipulation',
+      venue: 'arXiv:2506.18088, 2025',
+      url: 'https://arxiv.org/abs/2506.18088',
+    },
+    {
+      key: 'xpolicylab',
+      authors: 'XPolicyLab Community, T. Chen et al.',
+      title: 'XPolicyLab: A Unified Standard and Open Ecosystem for Robot Policy Evaluation and Deployment',
+      venue: 'arXiv:2608.09892, 2026',
+      url: 'https://arxiv.org/abs/2608.09892',
+    },
+    {
+      key: 'dp',
+      authors: 'C. Chi et al.',
+      title: 'Diffusion Policy: Visuomotor Policy Learning via Action Diffusion',
+      venue: 'RSS 2023',
+      url: 'https://arxiv.org/abs/2303.04137',
+    },
+    {
+      key: 'pi05',
+      authors: 'Physical Intelligence, K. Black et al.',
+      title: 'π0.5: a Vision-Language-Action Model with Open-World Generalization',
+      venue: 'arXiv:2504.16054, 2025',
+      url: 'https://arxiv.org/abs/2504.16054',
+    },
+    {
+      key: 'xvla',
+      authors: 'J. Zheng et al.',
+      title: 'X-VLA: Soft-Prompted Transformer as Scalable Cross-Embodiment Vision-Language-Action Model',
+      venue: 'arXiv:2510.10274, 2025',
+      url: 'https://arxiv.org/abs/2510.10274',
+    },
+    {
+      key: 'memer',
+      authors: 'A. Sridhar, J. Pan, S. Sharma, C. Finn',
+      title: 'MemER: Scaling Up Memory for Robot Control via Experience Retrieval',
+      venue: 'arXiv:2510.20328, 2025',
+      url: 'https://arxiv.org/abs/2510.20328',
+    },
+    {
+      key: 'memoryvla',
+      authors: 'H. Shi et al.',
+      title: 'MemoryVLA: Perceptual-Cognitive Memory in Vision-Language-Action Models for Robotic Manipulation',
+      venue: 'ICLR 2026',
+      url: 'https://arxiv.org/abs/2508.19236',
     },
   ],
 
@@ -104,12 +159,12 @@ window.LEO = {
       cite: 'rmbench',
       rows: [
         { label: 'ACT', rearrange: 29, observe: 1, putback: 0 },
-        { label: 'DP', rearrange: 0, observe: 1, putback: 0 },
-        { label: 'Pi0.5', rearrange: 13, observe: 9, putback: 11 },
-        { label: 'X-VLA', rearrange: 13, observe: 9, putback: 18 },
+        { label: 'DP', cite: 'dp', rearrange: 0, observe: 1, putback: 0 },
+        { label: 'Pi0.5', cite: 'pi05', rearrange: 13, observe: 9, putback: 11 },
+        { label: 'X-VLA', cite: 'xvla', rearrange: 13, observe: 9, putback: 18 },
         { label: 'QwenOFT', rearrange: 0, observe: 0, putback: 0 },
-        { label: 'MemER', rearrange: 17, observe: 7, putback: 0 },
-        { label: 'MemoryVLA', rearrange: 22, observe: 0, putback: 50 },
+        { label: 'MemER', cite: 'memer', rearrange: 17, observe: 7, putback: 0 },
+        { label: 'MemoryVLA', cite: 'memoryvla', rearrange: 22, observe: 0, putback: 50 },
         { label: 'Mem-0', rearrange: 89, observe: 4, putback: 90 },
       ],
     },
@@ -117,7 +172,7 @@ window.LEO = {
       group: 'Reported in IMPRINT',
       cite: 'imprint',
       rows: [
-        { label: 'Pi0.5 (no memory)', rearrange: 63, observe: 8, putback: 20 },
+        { label: 'Pi0.5 (no memory)', cite: 'pi05', rearrange: 63, observe: 8, putback: 20 },
         { label: 'IMPRINT (full)', rearrange: 100, observe: 9, putback: 100 },
         { label: 'IMPRINT (recurrent)', rearrange: 99, observe: 6, putback: 100 },
       ],
@@ -128,7 +183,7 @@ window.LEO = {
   // panels: [policy key, succeeded?]
   heroClip: {
     label: 'Seed 100002',
-    file: '01_rearrange_blocks_seed100002',
+    file: '01_rearrange_blocks_seed100002_2x',
     panels: [
       ['rmbenchAct', false],
       ['ourAct', false],

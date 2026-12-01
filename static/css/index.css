@@ -187,21 +187,43 @@ table.results td.num.na {
   white-space: nowrap;
 }
 
-/* Memory-head visualization in the method section (960x360: camera | prediction). */
-.memviz {
+/* Memory-head visualization in the method section (960x720 head-camera view). */
+.memviz,
+.content figure.memviz {
   margin: 1rem 0;
+  text-align: left;
 }
 
 .memviz video {
   width: 100%;
-  aspect-ratio: 960 / 360;
+  max-width: 720px;
+  margin: 0 auto;
+  aspect-ratio: 4 / 3;
   display: block;
   border-radius: 10px;
   border: 1px solid #bbb;
   background: #000;
 }
 
-.memviz figcaption {
+.memviz figcaption,
+.content figure.memviz figcaption {
+  font-size: 0.9rem;
+  font-style: normal;
+  color: var(--muted);
+  margin-top: 0.4rem;
+}
+
+/* Figure in the results section. */
+.paper-figure {
+  margin: 1.25rem 0;
+}
+
+.paper-figure img {
+  width: 100%;
+  display: block;
+}
+
+.paper-figure figcaption {
   font-size: 0.9rem;
   color: var(--muted);
   margin-top: 0.4rem;
